@@ -69,9 +69,12 @@
       </div>
       <p class="kicker" data-t="kicker"></p>
       <ul class="lines" id="intro"></ul>
-      <form id="start-form" autocomplete="off">
+      <form id="start-form" autocomplete="off" novalidate>
         <label class="namefield"><span data-t="nameLabel"></span>
-          <input id="name" name="player" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="name-note"></label>
+          <input id="name" name="player" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" required aria-describedby="name-note"></label>
+        <label class="namefield"><span data-t="numberLabel"></span>
+          <input id="number" name="studentno" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go" required aria-describedby="name-note"></label>
+        <p class="problem" id="field-problem" role="alert" hidden></p>
         <button class="btn" type="submit"><span data-t="toRules"></span></button>
         <p class="namenote" id="name-note" data-t="nameNote"></p>
       </form>

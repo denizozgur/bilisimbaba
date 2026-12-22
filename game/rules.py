@@ -38,11 +38,11 @@ def mood_for(trust, verdict):
     return "suspicious" if trust >= 25 else "stern"
 
 
-def start(lang, name):
+def start(lang, name, student_number):
     case = random.choice(list(CASES.values()))
     with transaction.atomic():
         game = Game.objects.create(
-            lang=lang, name=name, case_key=case["key"], trust=RULES["start_trust"],
+            lang=lang, name=name, student_number=student_number, case_key=case["key"], trust=RULES["start_trust"],
             turns_total=RULES["turns"], turns_left=RULES["turns"],
             seconds_total=RULES["seconds"], seconds_left=RULES["seconds"],
             clock_started=timezone.now(),

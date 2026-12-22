@@ -10,8 +10,9 @@ Every text shown to the player that comes from the server is plain text: insert 
 ```
 `stand_in` is true when no real model is connected (development).
 
-## `POST /api/games`  body `{"lang": "tr"|"en", "name": "optional, max 24"}`
+## `POST /api/games`  body `{"lang": "tr"|"en", "name": "required, max 40", "student_number": "required, 5-15 digits"}`
 Returns a **state** (201). The clock starts here.
+Errors: `name_required` 400, `number_invalid` 400. The student number is never sent back; only the admin shows it.
 
 ## `GET /api/games/<id>`
 Returns the current **state**. Use after a reload, when the clock hits zero, or to poll while `busy`.
@@ -54,5 +55,5 @@ Rejections before streaming are JSON `{"error": code, "state": {...}|null}`:
 {"entries": [{"rank": 1, "name": "Ece", "won": true, "trust": 100, "messages": 6, "seconds": 143}],
  "total": 37, "you": null}
 ```
-Finished games of named players, best game per name, top 20. Winners first, then higher trust, fewer
-messages, less time used. `you` is the entry for that game's name, even outside the top 20.
+Finished games, best game per student number, top 20. Winners first, then higher trust, fewer
+messages, less time used. `you` is the entry for that game's student, even outside the top 20.

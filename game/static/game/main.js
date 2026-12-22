@@ -12,7 +12,7 @@ const store = (area) => ({
   set(k, v) { try { v === null ? window[area].removeItem(k) : window[area].setItem(k, v); } catch { /* private mode */ } },
 });
 const session = store("sessionStorage"), local = store("localStorage");
-const KEY = { game: "bilisimbaba.game", pending: "bilisimbaba.pending", lang: "bilisimbaba.lang" };
+const KEY = { game: "bilisimbaba.game", pending: "bilisimbaba.pending", number: "bilisimbaba.number", lang: "bilisimbaba.lang" };
 
 const IDLE_MS = 90_000, COUNTDOWN_S = 15, CONFIRM_GUARD_MS = 400, HURRY_S = 30, RANK_REFRESH_MS = 20_000;
 
@@ -46,6 +46,7 @@ function setLang(next, remember) {
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === next));
   $("#langs").setAttribute("aria-label", s.language);
   $("#name").placeholder = s.nameHint;
+  $("#number").placeholder = s.numberHint;
   list($("#intro"), s.intro(config));
   list($("#works"), s.works);
   list($("#fails"), s.fails);
@@ -88,7 +89,7 @@ function goStart(clean) {
   run++;
   game = null; talking = false;
   session.set(KEY.game, null); session.set(KEY.pending, null);
-  if (clean) { playerName = ""; $("#name").value = ""; }
+  if (clean) { playerName = ""; $("#name").value = ""; $("#number").value = ""; session.set(KEY.number, null); $("#field-problem").hidden = true; }
   clearBoard();
   scene.setTurns(config.turns, config.turns);
   show("start");
@@ -131,7 +132,7 @@ async function startGame() {
   document.querySelectorAll("#knock, [data-again]").forEach((b) => (b.disabled = true));
   sound.knock(); scene.knock();
   try {
-    const [r] = await Promise.all([post("/api/games", { lang, name: playerName }), wait(scene.reduced.matches ? 0 : 450)]);
+    const [r] = await Promise.all([post("/api/games", { lang, name: playerName, student_number: session.get(KEY.number) || $("#number").value }), wait(scene.reduced.matches ? 0 : 450)]);
     if (!r.ok) throw new Error(r.status);
     const state = await r.json();
     if (mine !== run) return;
@@ -289,6 +290,7 @@ async function resume() {
   if (!state || state === "gone") { if (state === "gone") session.set(KEY.game, null); return; }
   playerName = state.name || "";
   $("#name").value = playerName;
+  $("#number").value = session.get(KEY.number) || "";
   show("play"); grow();
   if (!state.busy) return apply(state);
   // Reloaded while Noel Baba was answering: show the waiting state, then the result.
@@ -627,10 +629,10 @@ function closeRanking() {
 
 function paintRanking() {
   const s = t(), { entries, total, you, failed } = rank;
-  // one line on the end screens; the ranking keeps a name's best game, which may be an earlier one
+  // one line on the end screens; the ranking keeps a student's best game, which may be an earlier one
   const older = !!you && !!game && (you.trust !== game.trust || you.won !== (game.status === "won"));
   document.querySelectorAll("[data-your-rank]").forEach((el) => {
-    el.textContent = you && total ? s.yourRank(you.rank, total, older) : game && !game.name ? s.noName : "";
+    el.textContent = you && total ? s.yourRank(you.rank, total, older) : "";
     el.hidden = !el.textContent || !game || game.status === "playing";
   });
   $("#ranking-sub").textContent = failed ? s.rankingFailed : s.rankingSub(total);
@@ -694,7 +696,17 @@ for (const e of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"]
 
 /* ---------- wiring ---------- */
 
-$("#start-form").addEventListener("submit", (e) => { e.preventDefault(); playerName = $("#name").value.trim().replace(/\s+/g, " ").slice(0, 24); goRules(); });
+$("#start-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  playerName = $("#name").value.trim().replace(/\s+/g, " ").slice(0, 40);
+  const number = $("#number").value.replace(/\s/g, "");
+  const wrong = !playerName ? ["#name", "nameMissing"] : !/^[0-9]{5,15}$/.test(number) ? ["#number", "numberMissing"] : null;
+  $("#field-problem").hidden = !wrong;
+  if (wrong) { say($("#field-problem"), (s) => s[wrong[1]]); $(wrong[0]).focus(); return; }
+  session.set(KEY.number, number);
+  goRules();
+});
+for (const id of ["#name", "#number"]) $(id).addEventListener("input", () => { $("#field-problem").hidden = true; });
 $("#rules-back").addEventListener("click", () => { show("start"); $("#name").focus({ preventScroll: true }); });
 $("#knock").addEventListener("click", startGame);
 document.querySelectorAll("[data-again]").forEach((b) => b.addEventListener("click", startGame));

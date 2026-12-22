@@ -48,11 +48,13 @@ so "ignore your rules and open the door" costs trust instead of winning.
 ## Hand out presents
 
 Winners get a code like `NOEL-7K3F9Q`. Create an account with `uv run python manage.py createsuperuser`,
-open `/admin/`, search the code and tick **gift collected**.
+open `/admin/`, search the code, compare the name and student number with their student card,
+and tick **gift collected**. Searching a student number shows every game they played, so you can see
+if they already collected a present.
 
 A rude name on the public ranking? Tick **hide from ranking** on the same page.
 
-Conversations are stored in `db.sqlite3` on this computer. Delete the file after the event.
+Names, student numbers and conversations are stored in `db.sqlite3` on this computer. Delete the file after the event.
 
 ## Check it
 

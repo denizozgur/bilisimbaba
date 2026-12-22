@@ -1,4 +1,5 @@
 import json
+import re
 import uuid
 
 from django.conf import settings
@@ -57,8 +58,13 @@ def _load(game_id):
 def create(request):
     data = _body(request)
     lang = "en" if data.get("lang") == "en" else "tr"
-    name = " ".join(str(data.get("name") or "").split())[:24]
-    return JsonResponse(rules.state(rules.start(lang, name)), status=201)
+    name = " ".join(str(data.get("name") or "").split())[:40]
+    number = re.sub(r"\s", "", str(data.get("student_number") or ""))
+    if not name:
+        return _fail("name_required", 400)
+    if not re.fullmatch(r"[0-9]{5,15}", number):
+        return _fail("number_invalid", 400)
+    return JsonResponse(rules.state(rules.start(lang, name, number)), status=201)
 
 
 @require_GET

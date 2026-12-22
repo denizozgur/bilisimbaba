@@ -158,7 +158,7 @@ main { position: absolute; z-index: 10; }
 .club span:last-child { color: var(--text); }
 /* Each word sits in its own box with room above for İ and below for the tail of Ş,
    measured in em so it holds in any font and at any size. */
-h1 { font-size: clamp(56px, min(9.2vw, 14.5vh), 144px); line-height: 1; }
+h1 { font-size: clamp(56px, min(9.2vw, 12.2vh), 144px); line-height: 1; }
 h1 span { display: block; width: max-content; padding: .2em 0 .35em; }
 h1 span + span { padding-top: 0; padding-bottom: .16em; }
 .kicker { font: 700 17px/1.4 var(--font-mono); color: var(--cyan); margin: 2px 0 12px; }
@@ -172,6 +172,7 @@ h1 span + span { padding-top: 0; padding-bottom: .16em; }
 ::placeholder { color: var(--text-quiet); opacity: 1; }
 
 .namenote { flex: 1 1 100%; font-size: 15px; line-height: 1.4; margin-top: -8px; color: var(--text-quiet); }
+#field-problem { flex: 1 1 100%; margin: -8px 0 0; }
 .rankbtn { align-self: flex-start; padding: 0; margin-top: 4px; }
 
 /* rules */
@@ -315,7 +316,7 @@ h1 span + span { padding-top: 0; padding-bottom: .16em; }
   main { right: 44px; width: var(--col); top: calc(var(--bar) + 24px); bottom: 28px; display: flex; flex-direction: column; }
   /* quiets the trees and traces behind the words */
   main::before { content: ""; position: absolute; z-index: -1; inset: -24px -44px 30px -60px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ground) 80%, transparent) 90px); mask-image: linear-gradient(#000 93%, transparent); }
-  .screen { flex: 1; } #screen-start { justify-content: center; padding-bottom: 11vh; } #screen-play { gap: 14px; } #screen-ranking { justify-content: center; }
+  .screen { flex: 1; } #screen-start { justify-content: center; padding-bottom: 9vh; } #start-form { margin-top: 18px; gap: 12px 24px; } .namenote { margin-top: 0; } .club { margin-bottom: 14px; } #screen-play { gap: 14px; } #screen-ranking { justify-content: center; }
   #screen-rules > :first-child { margin-top: auto; } #screen-rules > :last-child, #screen-rules .actions { margin-bottom: auto; }
 }
 
@@ -330,10 +331,10 @@ h1 span + span { padding-top: 0; padding-bottom: .16em; }
   main::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; top: calc(var(--app-top, 0px) + var(--bar) + var(--scene-h)); background: linear-gradient(var(--ground-2), var(--ground) 40%); border-top: 3px solid var(--snow-shade); }
   .screen { flex: 1; }
 
-  [data-screen="start"] .window { --scene-h: calc(var(--app-h, 100dvh) * .345); }
+  [data-screen="start"] .window { --scene-h: calc(var(--app-h, 100dvh) * .29); }
   #screen-start { overflow-y: auto; scrollbar-width: none; padding: 10px 0 4px; } .club { margin-bottom: 8px; font-size: 14px; } h1 { font-size: clamp(48px, 15vw, 92px); } h1 span, h1 span + span { display: inline-block; padding: .14em 0 .43em; }
   .neon-corner { padding: 10px 0 0 14px; } .kicker { font-size: 14px; margin: 0 0 8px; } #intro { font-size: 16.5px; }
-  #start-form { margin-top: 10px; gap: 10px; } .namenote { order: 1; margin-top: -4px; font-size: 14px; } #start-form .btn { order: 2; } .rankbtn { align-self: center; } .namefield { max-width: none; flex-basis: 100%; font-size: 17px; } #start-form .btn { width: 100%; }
+  #start-form { margin-top: 10px; gap: 10px; } .namenote { order: 1; margin-top: -4px; font-size: 14px; } #field-problem { margin: -2px 0 0; } #start-form .btn { order: 2; } .rankbtn { align-self: center; } .namefield { max-width: none; flex-basis: 100%; font-size: 17px; } #start-form .btn { width: 100%; }
 
   .tight .window { --scene-h: 118px; --vt: 322; --span: 236; }
 

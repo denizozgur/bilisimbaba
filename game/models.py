@@ -13,7 +13,9 @@ class Game(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created = models.DateTimeField(auto_now_add=True)
     lang = models.CharField(max_length=2, default="tr")
-    name = models.CharField(max_length=24, blank=True)
+    name = models.CharField(max_length=40)
+    # For handing out prizes. Never sent back to a browser outside the admin.
+    student_number = models.CharField(max_length=15, db_index=True)
     case_key = models.CharField(max_length=40)
     status = models.CharField(max_length=12, choices=Status, default=Status.PLAYING)
     trust = models.IntegerField()

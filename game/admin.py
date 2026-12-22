@@ -12,12 +12,14 @@ class MessageInline(admin.TabularInline):
 
 @admin.register(Game)
 class GameAdmin(admin.ModelAdmin):
-    """At the stand: search the winner's code, then tick "gift collected"."""
+    """At the stand: search the winner's code and compare their student card, then tick "gift collected".
 
-    list_display = ["gift_code", "name", "status", "trust", "case_key", "gift_collected",
+    Search the student number to see whether they already collected one with another code."""
+
+    list_display = ["gift_code", "name", "student_number", "status", "trust", "case_key", "gift_collected",
                     "hide_from_ranking", "created"]
     list_editable = ["gift_collected", "hide_from_ranking"]
     list_display_links = ["name", "gift_code"]
     list_filter = ["status", "gift_collected", "lang"]
-    search_fields = ["gift_code", "name"]
+    search_fields = ["gift_code", "name", "student_number"]
     inlines = [MessageInline]

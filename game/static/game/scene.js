@@ -124,7 +124,7 @@ export function createScene(root, sound) {
       el[`arm${side}`].setAttribute("d", `M${sx} ${sy}Q${sign * Math.max(150, f.hx + 48)} ${(sy + hy) / 2 + 40} ${hx + sign * 14} ${hy - 6}`);
       el[`hand${side}`].setAttribute("transform", `translate(${hx} ${hy}) rotate(${sign * (62 - f.note * 40 - f.gift * 20 + f.raise * 138)})`);
       // he has two hands: while one holds the door, it isn't also on his belly
-      if (side === "L") el.armL.style.opacity = el.handL.style.opacity = 1 - clamp(grip * 1.5);
+      if (side === "L") el.armL.style.opacity = el.handL.style.opacity = s.podium ? 1 : 1 - clamp(grip * 1.5);
     }
     const w = 21 + f.open * 6 + Math.abs(f.smile) * 5, c = f.smile * 9, o = 2.5 + f.open * 24, my = 92;
     el["n-mouth"].setAttribute("d", `M${-w} ${my - c}Q0 ${my + c * 0.7} ${w} ${my - c}Q${w * 0.8} ${my + o + c * 0.6} 0 ${my + o + c * 0.9}Q${-w * 0.8} ${my + o + c * 0.6} ${-w} ${my - c}Z`);

@@ -57,6 +57,7 @@ class GameTests(TransactionTestCase):
         runner.model = None
 
     def new(self, client=None, **kw):
+        kw = {"name": "Ece", "student_number": "210101001"} | kw
         r = (client or self.client).post("/api/games", json.dumps(kw), content_type="application/json")
         self.assertEqual(r.status_code, 201)
         return r.json()
@@ -120,32 +121,51 @@ class GameTests(TransactionTestCase):
         state = self.client.get(f"/api/games/{g['id']}").json()
         self.assertEqual((state["busy"], state["turns_left"]), (False, 8))
 
-    def finished(self, name, status="lost_turns", trust=50, used=8, left=100.0):
-        return Game.objects.create(name=name, case_key="dishes", status=status, trust=trust, turns_total=8,
-                                   turns_left=8 - used, seconds_total=420, seconds_left=left)
+    def finished(self, name, number, status="lost_turns", trust=50, used=8, left=100.0):
+        return Game.objects.create(name=name, student_number=number, case_key="dishes", status=status,
+                                   trust=trust, turns_total=8, turns_left=8 - used, seconds_total=420,
+                                   seconds_left=left)
 
-    def test_ranking_order_and_best_game_per_name(self):
-        self.finished("Slow", "won", 100, 7, 50)
-        self.finished("Fast", "won", 100, 7, 200)
-        self.finished("Few", "won", 100, 6, 10)
-        self.finished("Close", trust=95)
-        self.finished("IŞIL", trust=20)
-        self.finished("ışıl", trust=40)
-        self.finished("")
-        self.finished("Still playing", "playing")
+    def test_name_and_student_number_are_required(self):
+        for body, error in (({}, "name_required"), ({"name": "  ", "student_number": "12345"}, "name_required"),
+                            ({"name": "Ece"}, "number_invalid"), ({"name": "Ece", "student_number": "12a45"}, "number_invalid"),
+                            ({"name": "Ece", "student_number": "1234"}, "number_invalid")):
+            r = self.client.post("/api/games", json.dumps(body), content_type="application/json")
+            self.assertEqual((r.status_code, r.json()["error"]), (400, error))
+        self.assertEqual(Game.objects.count(), 0)
+        self.new(student_number="21 0101 001")
+        self.assertEqual(Game.objects.get().student_number, "210101001")
+
+    def test_student_number_never_reaches_a_browser(self):
+        g = self.new(student_number="987654321")
+        self.say(g["id"], GOOD)
+        Game.objects.update(status="won", gift_code="NOEL-X")
+        for url in (f"/api/games/{g['id']}", f"/api/ranking?game={g['id']}"):
+            self.assertNotIn("987654321", self.client.get(url).content.decode())
+
+    def test_ranking_order_and_best_game_per_student(self):
+        self.finished("Slow", "10001", "won", 100, 7, 50)
+        self.finished("Fast", "10002", "won", 100, 7, 200)
+        self.finished("Few", "10003", "won", 100, 6, 10)
+        self.finished("Ece", "10004", trust=95)
+        self.finished("Ece", "10005", trust=90)
+        self.finished("Işıl", "10006", trust=20)
+        self.finished("ışıl k.", "10006", trust=40)
+        self.finished("Still playing", "10007", "playing")
         data = self.client.get("/api/ranking").json()
-        self.assertEqual([e["name"] for e in data["entries"]], ["Few", "Fast", "Slow", "Close", "ışıl"])
-        self.assertEqual((data["total"], data["you"]), (5, None))
+        self.assertEqual([e["name"] for e in data["entries"]], ["Few", "Fast", "Slow", "Ece", "Ece", "ışıl k."])
+        self.assertEqual((data["total"], data["you"]), (6, None))
 
     def test_ranking_finds_you_outside_the_top(self):
         for i in range(25):
-            self.finished(f"P{i}", trust=90)
-        me = self.finished("Ece", trust=1)
+            self.finished(f"P{i}", f"2000{i}", trust=90)
+        me = self.finished("Ece", "30001", trust=1)
         data = self.client.get(f"/api/ranking?game={me.pk}").json()
         self.assertEqual((len(data["entries"]), data["total"], data["you"]["rank"]), (20, 26, 26))
 
-    def test_ranking_hides_names_and_survives_bad_ids(self):
-        bad = self.finished("Rude")
+    def test_hiding_one_game_hides_the_student(self):
+        bad = self.finished("Rude", "40001")
+        self.finished("Rude", "40001", trust=10)
         Game.objects.filter(pk=bad.pk).update(hide_from_ranking=True)
         for q in (bad.pk, "nonsense", ""):
             data = self.client.get(f"/api/ranking?game={q}").json()
