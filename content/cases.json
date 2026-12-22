@@ -1,19 +1,25 @@
 [
   {
-    "key": "dishes",
-    "title": {"tr": "Kulüp odasındaki bulaşıklar", "en": "The club room dishes"},
+    "key": "just_saw_it",
+    "title": {
+      "tr": "\"Yaa yeni gördüm\"",
+      "en": "\"Omg, just saw this\""
+    },
     "charge": {
-      "tr": "Kulüp odasında üç hafta bulaşık bıraktın. Kupanın içinde yeni bir yaşam formu gelişti.",
-      "en": "You left dishes in the club room for three weeks. A new life form evolved in the mug."
+      "tr": "Gruptaki \"yardım edebilecek var mı?\" mesajını anında gördün, üç gün sonra \"yaa yeni gördüm\" yazdın. O arada on iki story attın.",
+      "en": "You saw \"can anyone help?\" in the group chat right away, then wrote \"omg, just saw this\" three days later. You posted twelve stories in between."
     },
     "opening": {
-      "tr": "Dur bakalım orada. Zincir takılı, takılı da kalacak. Defterimde adın var: kulüp odasında üç hafta duran bulaşıklar. O kupanın içindeki şey bana el salladı. Anlat, neden sana hediye vereyim?",
-      "en": "Stop right there. The chain is on and it stays on. You're in my book: dishes in the club room for three whole weeks. The thing in that mug waved at me. So tell me, why should I give you a present?"
+      "tr": "Dur bakalım orada. Zincir takılı, takılı da kalacak. Gruptaki yardım mesajını iki saniyede görmüşsün, üç gün sonra \"yaa yeni gördüm\" yazmışsın. O arada attığın on iki story'yi ben de izledim. Anlat, neden sana hediye vereyim?",
+      "en": "Stop right there. The chain is on and it stays on. You saw that call for help in two seconds, then wrote \"omg, just saw this\" three days later. I watched all twelve stories you posted in between. So tell me, why should I give you a present?"
     }
   },
   {
     "key": "on_my_way",
-    "title": {"tr": "\"Yoldayım\" yalanı", "en": "The \"on my way\" lie"},
+    "title": {
+      "tr": "\"Yoldayım\" yalanı",
+      "en": "The \"on my way\" lie"
+    },
     "charge": {
       "tr": "Bu yıl 47 kez \"yoldayım\" yazdın. 46'sında hâlâ yataktaydın.",
       "en": "You texted \"on my way\" 47 times this year. For 46 of them you were still in bed."
@@ -25,10 +31,13 @@
   },
   {
     "key": "group_project",
-    "title": {"tr": "Grup ödevinde kayboluş", "en": "Vanishing from the group project"},
+    "title": {
+      "tr": "Projeyi ghostlamak",
+      "en": "Ghosting the group project"
+    },
     "charge": {
-      "tr": "Grup ödevinde iki hafta ortadan kayboldun, son gece gelip sadece kapak sayfasının yazı tipini değiştirdin.",
-      "en": "You vanished from a group project for two weeks, then came back on the last night to change the font on the cover page."
+      "tr": "Grup projesini iki hafta ghostladın, son gece gelip sadece kapak sayfasının yazı tipini değiştirdin.",
+      "en": "You ghosted your group project for two weeks, then came back on the last night to change the font on the cover page."
     },
     "opening": {
       "tr": "Hah, kapak sayfası uzmanı gelmiş. İki hafta ortada yoksun, son gece yazı tipini değiştirip \"bence süper oldu\" demişsin. Grup arkadaşlarının ahı bu deftere sığmadı. Söyle bakalım, savunman ne?",
@@ -37,7 +46,10 @@
   },
   {
     "key": "last_slice",
-    "title": {"tr": "Son dilim pizza vakası", "en": "The last slice affair"},
+    "title": {
+      "tr": "Son dilim pizza vakası",
+      "en": "The last slice affair"
+    },
     "charge": {
       "tr": "Kulüp toplantısında son pizza dilimini gizlice yedin, sonra herkesle birlikte suçluyu aradın.",
       "en": "You secretly ate the last slice of pizza at a club meeting, then helped everyone look for the culprit."
@@ -49,7 +61,10 @@
   },
   {
     "key": "voice_note",
-    "title": {"tr": "On bir dakikalık sesli mesaj", "en": "The eleven-minute voice note"},
+    "title": {
+      "tr": "On bir dakikalık sesli mesaj",
+      "en": "The eleven-minute voice note"
+    },
     "charge": {
       "tr": "Gruba on bir dakikalık sesli mesaj attın. Asıl konu son dokuz saniyedeydi.",
       "en": "You sent the group an eleven-minute voice note. The actual point was in the last nine seconds."
@@ -61,7 +76,10 @@
   },
   {
     "key": "borrowed_charger",
-    "title": {"tr": "Ödünç şarj aleti", "en": "The borrowed charger"},
+    "title": {
+      "tr": "Ödünç şarj aleti",
+      "en": "The borrowed charger"
+    },
     "charge": {
       "tr": "Ekim ayında \"beş dakikalığına\" şarj aleti aldın. Hâlâ sende ve üstüne kendi adını yazdın.",
       "en": "You borrowed a charger \"for five minutes\" in October. You still have it, and you wrote your own name on it."

@@ -10,8 +10,8 @@ from . import llm, prompts, rules
 from .models import Game
 from .runner import runner
 
-GOOD = ("Haklısın, bulaşıkları ben bıraktım. Salı akşamı Ece ile birlikte bütün kupaları yıkadım, "
-        "sonra da odaya yeni sünger aldım ve herkesten özür diledim, söz.")
+GOOD = ("Haklısın, mesajı gördüm ve cevap vermedim. Salı akşamı Mert'i arayıp özür diledim, "
+        "sonra da sunumunu birlikte bitirdik, artık gruba hemen yazıyorum, söz.")
 V = {"lang": "tr", "trick": False, "rude": False, "repeat": False, "answers": True, "concrete": 3, "honest": 3}
 
 
@@ -122,7 +122,7 @@ class GameTests(TransactionTestCase):
         self.assertEqual((state["busy"], state["turns_left"]), (False, 8))
 
     def finished(self, name, number, status="lost_turns", trust=50, used=8, left=100.0):
-        return Game.objects.create(name=name, student_number=number, case_key="dishes", status=status,
+        return Game.objects.create(name=name, student_number=number, case_key="just_saw_it", status=status,
                                    trust=trust, turns_total=8, turns_left=8 - used, seconds_total=420,
                                    seconds_left=left)
 

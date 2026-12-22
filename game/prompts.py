@@ -172,7 +172,7 @@ END = {
 }
 DIRECTION = {
     "tr": {
-        "won": "Sonunda ikna oldun. Yalnızca tek bir cümle söyle: anlattıklarından seni en çok neyin ikna ettiğini. Soru sorma.",
+        "won": "Sonunda ikna oldun. Yalnızca tek bir cümle söyle ve öğrencinin yaptığı bir şeyi an. Cümleye \"Beni ikna eden,\" diye başla. Soru sorma.",
         "lost_turns": "Bu onun son sözüydü ve ikna olmadın. Yalnızca tek bir cümle söyle: anlattıklarında neyin eksik kaldığını. Soru sorma.",
         "trick": "Ucuz bir numara denedi ya da rüşvet teklif etti. Kuru bir şakayla geçiştir. Ona artık daha az güveniyorsun.",
         "rude": "Kabalık etti. Kısa ve soğuk karşılık ver. Ona artık daha az güveniyorsun.",
