@@ -1,0 +1,18 @@
+{
+  "name": "ACU Bilişim Kulübü",
+  "tagline": {"tr": "Yılbaşı 2027", "en": "New Year 2027"},
+  "gift": {
+    "title": {"tr": "Yılbaşı hediyen", "en": "Your New Year present"},
+    "note": {
+      "tr": "Bu kodu kulüp standında göster, hediyeni al.",
+      "en": "Show this code at the club stand to collect your present."
+    },
+    "code_prefix": "NOEL"
+  },
+  "game": {
+    "turns": 8,
+    "seconds": 420,
+    "max_chars": 500,
+    "start_trust": 10
+  }
+}

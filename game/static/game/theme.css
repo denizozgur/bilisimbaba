@@ -1,0 +1,56 @@
+/* ============================================================================
+   REBRAND HERE. This file holds design tokens only: colours, fonts, shapes.
+   Nothing else in the project hard-codes a brand colour.
+
+   The idea: everything OUTSIDE the door is the club's poster look (navy, cyan,
+   electric blue). Everything BEHIND the door is warm New Year colour. Keep the
+   warm group rare in the interface, so the opening door is what brings it in.
+   ========================================================================== */
+:root {
+  /* Ground: the near-black navy of the club posters */
+  --ground: #010817;          /* page */
+  --ground-2: #04132b;        /* panels */
+  --ground-3: #0a2140;        /* raised bits, inputs */
+  --house: #061b38;           /* wall of the house */
+  --house-2: #03112a;
+
+  /* Lines and light: cyan running into electric blue */
+  --cyan: #19e6f7;
+  --cyan-soft: #7df1fb;       /* readable cyan for small text */
+  --blue: #0b7dff;
+  --blue-deep: #1a3fb8;       /* circuit traces, quiet borders */
+
+  /* Text */
+  --text: #ffffff;
+  --text-body: #c6d3e6;
+  --text-quiet: #8ba3c4;
+
+  /* Warm: New Year. Lives behind the door until trust lets it out */
+  --glow: #ffe3a1;            /* lamplight, Noel Baba's words */
+  --gold: #ffb938;
+  --amber: #f0812c;
+  --red: #d42a35;             /* Noel Baba's coat, ribbons */
+  --red-deep: #8c1424;
+  --fir: #1f7a4d;             /* fir trees once they have colour */
+  --fir-deep: #0f4a35;
+
+  /* Snow, from lit to shaded */
+  --snow: #eaf6ff;
+  --snow-shade: #8fbce0;
+  --snow-dark: #2d5b8c;
+
+  /* State */
+  --alert: #ff5a4d;           /* last 30 seconds, errors */
+
+  /* Type. All three contain ğ ş ı İ ç ö ü. The names after the first are
+     what shows if Google Fonts is slow or blocked at the venue. */
+  --font-head: "Antonio", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow",
+               "Noto Sans ExtraCondensed", "Liberation Sans Narrow", sans-serif-condensed, sans-serif;
+  --font-mono: "Courier Prime", "Courier New", "Liberation Mono", "Noto Sans Mono", monospace;
+  --font-body: "Barlow", "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+
+  /* Shape: the posters cut corners and round the outer window */
+  --cut: 16px;                /* size of a cut corner */
+  --radius-window: 18px;      /* the outer app window */
+  --radius-small: 4px;
+}

@@ -1,0 +1,174 @@
+{% load static %}<!DOCTYPE html>
+<html lang="tr" data-screen="start">
+<head>
+  <meta charset="utf-8">
+  <title>Bilişim Baba</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#010817">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'game/club-logo.svg' %}">
+  <!-- Fonts load without blocking: on a slow network the page appears at once in its fallback fonts. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{% static 'game/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'game/style.css' %}">
+  <script type="module" src="{% static 'game/main.js' %}"></script>
+</head>
+<body>
+<div class="window" id="window">
+
+  <!-- The scene is decoration: everything it says is also available as text. Art comes from art.js. -->
+  <div class="scene" id="scene" aria-hidden="true">
+    <div class="world">
+      <div id="land-cold"></div>
+      <div id="ground"></div>
+      <div id="land-warm"></div>
+      <div id="halo"></div>
+      <div id="behind"></div>
+      <div id="doorway"><div id="leaf"></div></div>
+      <div id="house"></div>
+      <svg class="layer" id="lights" viewBox="0 0 1000 1000"></svg>
+
+      <!-- SLOT club-logo: the badge on the gable of the house. To use the original
+           artwork, replace static/game/club-logo.svg or point this <img> at another
+           file. It is shown in a circle; leave the slot empty and the gable stays plain. -->
+      <div class="slot-club-logo" data-slot="club-logo">
+        <img src="{% static 'game/club-logo.svg' %}" alt="">
+      </div>
+
+      <!-- SLOT scene-extra: your own artwork in the snow, left of the door (a mascot,
+           a sign...). The box is 170 x 260 scene units, bottom aligned. Fine when empty. -->
+      <div class="slot-scene-extra" data-slot="scene-extra"></div>
+
+      <div id="front"></div>
+    </div>
+    <div id="dark"></div>
+  </div>
+  <div id="wash" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <span class="path" aria-hidden="true">~/acu-bilisim-kulubu/<span id="path"></span></span>
+    <span class="test-mode" id="test-mode" hidden></span>
+    <button type="button" class="tool" id="sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9q2 3 0 6M18 6.5q4 5.5 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <div class="langs" role="group" id="langs">
+      <button type="button" data-lang="tr" lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+    <svg class="winbtns" viewBox="0 0 96 24" aria-hidden="true"><path d="M2 19h18M40 5h15v15H40zM76 4l16 16M92 4L76 20"/></svg>
+  </header>
+
+  <main>
+    <!-- 1. Start -->
+    <section class="screen" id="screen-start">
+      <p class="club"><span id="club-name"></span><span id="club-tagline"></span></p>
+      <div class="title neon-corner">
+        <h1><span>BİLİŞİM</span> <span>BABA</span></h1>
+      </div>
+      <p class="kicker" data-t="kicker"></p>
+      <ul class="lines" id="intro"></ul>
+      <form id="start-form" autocomplete="off">
+        <label class="namefield"><span data-t="nameLabel"></span>
+          <input id="name" name="player" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="name-note"></label>
+        <button class="btn" type="submit"><span data-t="toRules"></span></button>
+        <p class="namenote" id="name-note" data-t="nameNote"></p>
+      </form>
+      <button class="textbtn rankbtn" type="button" data-ranking data-t="seeRanking"></button>
+    </section>
+
+    <!-- 2. Rules -->
+    <section class="screen" id="screen-rules" hidden>
+      <h2 tabindex="-1" id="rules-title" data-t="rulesTitle"></h2>
+      <p class="goal" data-t="goal"></p>
+      <div class="cards">
+        <div class="frame card"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 9h34v23H22l-9 8v-8H7zM15 17h18M15 24h11"/></svg><p><b id="rule-turns"></b> <span data-t="cardTurns"></span></p><small data-t="cardTurnsNote"></small></div>
+        <div class="frame card"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16"/><path d="M24 16v10l7 5M19 5h10"/></svg><p><b id="rule-minutes"></b> <span data-t="cardTime"></span></p><small data-t="cardTimeNote"></small></div>
+        <div class="frame card"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 10v14H11M19 15l-9 9 9 9"/></svg><p><b>2</b> <span data-t="cardAsk"></span></p><small data-t="cardAskNote"></small></div>
+      </div>
+      <div class="tips">
+        <div><h3 data-t="worksTitle"></h3><ul class="lines" id="works"></ul></div>
+        <div class="bad"><h3 data-t="failsTitle"></h3><ul class="lines" id="fails"></ul></div>
+      </div>
+      <div class="notes"><p data-t="noteLang"></p><p data-t="noteQueue"></p><p data-t="noteStored"></p></div>
+      <div class="actions">
+        <button class="btn" type="button" id="knock"><span data-t="knock"></span></button>
+        <button class="textbtn" type="button" id="rules-back" data-t="back"></button>
+        <p class="startnote" data-t="startNote"></p>
+      </div>
+      <p class="problem" id="start-problem" role="alert" hidden></p>
+    </section>
+
+    <!-- 3. The game, and how it ends when the door stays shut -->
+    <section class="screen" id="screen-play" hidden>
+      <div class="hud">
+        <div class="stat time" id="time"><span class="label" data-t="time"></span><b id="clock" role="timer"></b><small id="clock-note"></small></div>
+        <div class="stat turns" id="turns"><span class="label" data-t="messagesLabel"></span><b id="turns-n" aria-hidden="true"></b><span class="sr" id="turns-note"></span></div>
+      </div>
+      <div class="frame case" id="case">
+        <button type="button" id="case-toggle" aria-expanded="true" aria-controls="case-charge">
+          <span class="label" data-t="caseLabel"></span><strong id="case-title"></strong>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+        <p id="case-charge"></p>
+      </div>
+      <div class="log" id="log" role="log" aria-live="off" tabindex="0"></div>
+
+      <form class="frame composer" id="composer">
+        <label class="sr" for="text" data-t="composer"></label>
+        <textarea id="text" rows="2" enterkeyhint="send" autocomplete="off"></textarea>
+        <div class="foot" id="foot"><span class="count" id="count"></span><span class="hint" data-t="enterHint"></span>
+          <button class="btn small" type="submit" id="send"><span data-t="send"></span></button></div>
+        <div class="confirm" id="confirm" role="group" aria-labelledby="confirm-text" hidden>
+          <p id="confirm-text"></p>
+          <div><button class="textbtn" type="button" id="confirm-no" data-t="confirmNo"></button>
+          <button class="btn small warm" type="button" id="confirm-yes"><span data-t="confirmYes"></span></button></div>
+          <small data-t="confirmHint"></small></div>
+      </form>
+
+      <div class="frame lost" id="lost" hidden>
+        <h2 id="lost-title" tabindex="-1"></h2><p id="lost-text"></p><p class="label" id="lost-trust"></p><p class="your-rank" data-your-rank hidden></p>
+        <div class="actions"><button class="btn small" type="button" data-again><span data-t="again"></span></button>
+          <button class="textbtn" type="button" data-ranking data-t="seeRanking"></button>
+          <button class="textbtn" type="button" data-new data-t="newPlayer"></button></div>
+      </div>
+    </section>
+    <!-- 4. Win: the light floods the page and you are standing in his room -->
+    <section class="screen win" id="win" hidden>
+      <h2 id="win-title" tabindex="-1" data-t="winTitle"></h2>
+      <p class="win-lead" id="win-lead"></p>
+      <p class="your-rank" data-your-rank hidden></p>
+      <div class="present" id="present"></div>
+      <button class="btn dark" type="button" id="unwrap"><span data-t="unwrap"></span></button>
+      <div class="frame ticket" id="ticket" hidden>
+        <h3 id="gift-title"></h3><p id="gift-note"></p>
+        <span class="label" data-t="codeLabel"></span>
+        <div class="code"><output id="gift-code"></output><button class="btn small warm" type="button" id="copy"><span id="copy-text"></span></button></div>
+        <small data-t="saveCode"></small>
+      </div>
+      <div class="actions" id="win-actions" hidden><button class="btn dark small" type="button" data-again><span data-t="again"></span></button>
+        <button class="btn dark small" type="button" data-ranking><span data-t="ranking"></span></button>
+        <button class="btn warm small" type="button" data-new><span data-t="newPlayer"></span></button></div>
+    </section>
+
+    <!-- 5. Ranking: the top three stand in the snow as presents, everyone else is a list -->
+    <section class="screen" id="screen-ranking" hidden>
+      <h2 id="ranking-title" tabindex="-1" data-t="rankingTitle"></h2>
+      <p class="ranking-sub" id="ranking-sub"></p>
+      <ol class="podium" id="podium"></ol>
+      <ol class="rows" id="rows" start="4"></ol>
+      <div class="you-row" id="you-row" hidden></div>
+      <p class="rank-empty" id="rank-empty" hidden></p>
+      <div class="actions"><button class="btn small" type="button" id="ranking-back"><span id="ranking-back-text"></span></button></div>
+    </section>
+  </main>
+
+  <!-- SLOT club-footer: one line for the club (social links, sponsor...). Hidden while empty. -->
+  <footer class="slot-club-footer" data-slot="club-footer"></footer>
+
+  <div id="flash" aria-hidden="true"></div>
+  <div class="reset" id="reset" role="alert" hidden><span id="reset-text"></span><button class="textbtn" type="button" data-t="stay"></button></div>
+</div>
+<div class="sr" id="say" role="status" aria-live="polite"></div>
+</body>
+</html>
