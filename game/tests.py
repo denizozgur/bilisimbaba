@@ -3,6 +3,7 @@ import threading
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth.models import User
 from django.test import Client, SimpleTestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
@@ -80,19 +81,18 @@ class GameTests(TransactionTestCase):
         self.assertEqual([m["role"] for m in state["messages"]], ["noel", "player", "noel"])
         self.assertTrue(state["clock_running"])
 
-    def test_win_gives_a_code_and_ends_the_game(self):
+    def test_win_ends_the_game(self):
         g = self.new(lang="tr")
         for i in range(6):
             state = self.say(g["id"], f"{GOOD} {i}")[-1]["state"]
         self.assertEqual(state["status"], "won")
-        self.assertTrue(state["gift"]["code"].startswith("NOEL-"))
         self.assertEqual(self.say(g["id"], "bir daha").status_code, 409)
 
     def test_eight_weak_messages_lose(self):
         g = self.new(lang="en")
         for i in range(8):
             state = self.say(g["id"], f"please {i}")[-1]["state"]
-        self.assertEqual((state["status"], state["turns_left"], state["gift"]), ("lost_turns", 0, None))
+        self.assertEqual((state["status"], state["turns_left"]), ("lost_turns", 0))
 
     def test_time_runs_out(self):
         g = self.new(lang="tr")
@@ -139,21 +139,20 @@ class GameTests(TransactionTestCase):
     def test_student_number_never_reaches_a_browser(self):
         g = self.new(student_number="987654321")
         self.say(g["id"], GOOD)
-        Game.objects.update(status="won", gift_code="NOEL-X")
+        Game.objects.update(status="won")
         for url in (f"/api/games/{g['id']}", f"/api/ranking?game={g['id']}"):
             self.assertNotIn("987654321", self.client.get(url).content.decode())
 
-    def test_ranking_order_and_best_game_per_student(self):
+    def test_ranking_order(self):
         self.finished("Slow", "10001", "won", 100, 7, 50)
         self.finished("Fast", "10002", "won", 100, 7, 200)
         self.finished("Few", "10003", "won", 100, 6, 10)
         self.finished("Ece", "10004", trust=95)
         self.finished("Ece", "10005", trust=90)
         self.finished("Işıl", "10006", trust=20)
-        self.finished("ışıl k.", "10006", trust=40)
         self.finished("Still playing", "10007", "playing")
         data = self.client.get("/api/ranking").json()
-        self.assertEqual([e["name"] for e in data["entries"]], ["Few", "Fast", "Slow", "Ece", "Ece", "ışıl k."])
+        self.assertEqual([e["name"] for e in data["entries"]], ["Few", "Fast", "Slow", "Ece", "Ece", "Işıl"])
         self.assertEqual((data["total"], data["you"]), (6, None))
 
     def test_ranking_finds_you_outside_the_top(self):
@@ -163,9 +162,32 @@ class GameTests(TransactionTestCase):
         data = self.client.get(f"/api/ranking?game={me.pk}").json()
         self.assertEqual((len(data["entries"]), data["total"], data["you"]["rank"]), (20, 26, 26))
 
-    def test_hiding_one_game_hides_the_student(self):
+    def test_everyone_plays_once(self):
+        g = self.new(name="Ece")
+        self.say(g["id"], GOOD)
+        body = json.dumps({"name": "Someone else", "student_number": "210 101 001"})
+        again = lambda: self.client.post("/api/games", body, content_type="application/json")  # noqa: E731
+        r = again()  # an unfinished game carries on
+        self.assertEqual((r.status_code, r.json()["id"], r.json()["turns_left"], r.json()["name"]), (200, g["id"], 7, "Ece"))
+        Game.objects.update(clock_started=timezone.now() - timedelta(hours=1))
+        for _ in range(2):  # ran out of time while away, then simply over
+            r = again()
+            self.assertEqual((r.status_code, r.json()), (409, {"error": "already_played", "state": None}))
+        self.assertEqual(Game.objects.count(), 1)
+
+    def test_admin_lists_prizes_first_and_a_delete_gives_another_try(self):
+        self.client.force_login(User.objects.create_superuser("stand"))
+        self.new(student_number="50004")
+        self.finished("Third", "50003", trust=60)
+        self.finished("Second", "50002", "won", 100, 8)
+        first = self.finished("First", "50001", "won", 100, 6)
+        r = self.client.get("/admin/game/game/")
+        self.assertEqual([g.name for g in r.context["cl"].result_list], ["First", "Second", "Third", "Ece"])
+        self.client.post(f"/admin/game/game/{first.pk}/delete/", {"post": "yes"})
+        self.new(student_number="50001")
+
+    def test_hidden_games_leave_the_ranking(self):
         bad = self.finished("Rude", "40001")
-        self.finished("Rude", "40001", trust=10)
         Game.objects.filter(pk=bad.pk).update(hide_from_ranking=True)
         for q in (bad.pk, "nonsense", ""):
             data = self.client.get(f"/api/ranking?game={q}").json()
@@ -178,7 +200,7 @@ class GameTests(TransactionTestCase):
 
     @override_settings(NOEL_STAND_IN_DELAY=0.05)
     def test_many_players_at_once(self):
-        games = [self.new(lang="tr") for _ in range(12)]
+        games = [self.new(lang="tr", student_number=f"6000{i}") for i in range(12)]
         results, errors = {}, []
 
         def play(g):

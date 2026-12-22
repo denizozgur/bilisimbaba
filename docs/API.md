@@ -11,8 +11,8 @@ Every text shown to the player that comes from the server is plain text: insert 
 `stand_in` is true when no real model is connected (development).
 
 ## `POST /api/games`  body `{"lang": "tr"|"en", "name": "required, max 40", "student_number": "required, 5-15 digits"}`
-Returns a **state** (201). The clock starts here.
-Errors: `name_required` 400, `number_invalid` 400. The student number is never sent back; only the admin shows it.
+Returns a **state** (201). The clock starts here. If this number has an unfinished game, that game comes back instead (200).
+Errors: `name_required` 400, `number_invalid` 400, `already_played` 409: one game per student number. The student number is never sent back; only the admin shows it.
 
 ## `GET /api/games/<id>`
 Returns the current **state**. Use after a reload, when the clock hits zero, or to poll while `busy`.
@@ -28,8 +28,7 @@ Returns the current **state**. Use after a reload, when the clock hits zero, or 
  "clock_running": true,          // false while Noel Baba is queued/thinking/talking, and when over
  "busy": false,
  "case": {"title": {"tr": "...", "en": "..."}, "charge": {"tr": "...", "en": "..."}},
- "messages": [{"role": "noel"|"player", "text": "..."}],   // first one is Noel's opening line
- "gift": null}                   // when won: {"title": {tr,en}, "note": {tr,en}, "code": "NOEL-7K3F9Q"}
+ "messages": [{"role": "noel"|"player", "text": "..."}]}   // first one is Noel's opening line
 ```
 
 ## `POST /api/games/<id>/say`  body `{"text": "..."}`
@@ -55,5 +54,5 @@ Rejections before streaming are JSON `{"error": code, "state": {...}|null}`:
 {"entries": [{"rank": 1, "name": "Ece", "won": true, "trust": 100, "messages": 6, "seconds": 143}],
  "total": 37, "you": null}
 ```
-Finished games, best game per student number, top 20. Winners first, then higher trust, fewer
-messages, less time used. `you` is the entry for that game's student, even outside the top 20.
+Finished games, top 20. Winners first, then higher trust, fewer
+messages, less time used. `you` is the entry for that game, even outside the top 20.

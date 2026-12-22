@@ -3,6 +3,7 @@
     uv run python scripts/crowd.py http://localhost:8020 6 2    # players, messages each
 """
 import json
+import random
 import sys
 import threading
 import time
@@ -12,6 +13,7 @@ import httpx
 base, players, rounds = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 TEXT = {"tr": "Evet, ben yaptım. Dün akşam gidip düzelttim ve özür diledim.",
         "en": "Yes, that was me. I went and fixed it last night and said sorry."}
+first_number = random.randrange(10**11, 10**12)  # one game per number, so every run needs new ones
 waits, first, problems, ahead = [], [], [], []
 
 
@@ -21,7 +23,7 @@ def play(i):
         c = httpx.Client(base_url=base, timeout=300)
         c.get("/")
         h = {"X-CSRFToken": c.cookies["csrftoken"]}
-        g = c.post("/api/games", json={"lang": lang, "name": f"Test {i}", "student_number": f"{90000 + i}"}, headers=h).json()
+        g = c.post("/api/games", json={"lang": lang, "name": f"Test {i}", "student_number": f"{first_number + i}"}, headers=h).json()
         for n in range(rounds):
             t, seen, last = time.time(), False, None
             with c.stream("POST", f"/api/games/{g['id']}/say", json={"text": f"{TEXT[lang]} ({n + 1})"}, headers=h) as r:

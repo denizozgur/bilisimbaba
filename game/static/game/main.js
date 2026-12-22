@@ -108,7 +108,6 @@ function clearBoard() {
   closeConfirm();
   goInside(false); $("#flash").classList.remove("on");
   $("#ticket").hidden = true; $("#win-actions").hidden = true; $("#unwrap").hidden = false;
-  $("#gift-code").textContent = ""; $("#gift-title").textContent = ""; $("#gift-note").textContent = "";
   $("#present").classList.remove("open", "done");
   $("#lost").hidden = true; $("#composer").hidden = false;
   $("#log").replaceChildren(); $("#say").textContent = "";
@@ -129,27 +128,33 @@ const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Typ
 async function startGame() {
   const mine = ++run;
   $("#start-problem").hidden = true;
-  document.querySelectorAll("#knock, [data-again]").forEach((b) => (b.disabled = true));
+  $("#knock").disabled = true;
   sound.knock(); scene.knock();
   try {
     const [r] = await Promise.all([post("/api/games", { lang, name: playerName, student_number: session.get(KEY.number) || $("#number").value }), wait(scene.reduced.matches ? 0 : 450)]);
-    if (!r.ok) throw new Error(r.status);
     const state = await r.json();
     if (mine !== run) return;
+    if (state.error === "already_played") {
+      goStart(true);
+      say($("#field-problem"), (s) => s.alreadyPlayed);
+      $("#field-problem").hidden = false;
+      return;
+    }
+    if (!r.ok) throw new Error(r.status);
     clearBoard();
     session.set(KEY.game, state.id); session.set(KEY.pending, null);
     game = null;
+    if (r.status === 200) return await resume(); // their unfinished game
     show("play"); grow();
     apply(state);
     if (matchMedia("(pointer: fine)").matches) $("#text").focus();
     announce(state.messages.at(-1)?.text);
   } catch {
     if (mine !== run) return;
-    if (root.dataset.screen === "play") { goStart(false); goRules(); }
     say($("#start-problem"), (s) => s.startFailed);
     $("#start-problem").hidden = false;
   } finally {
-    document.querySelectorAll("#knock, [data-again]").forEach((b) => (b.disabled = false));
+    $("#knock").disabled = false;
   }
 }
 
@@ -498,10 +503,6 @@ function paintEnd() {
   const s = t(), won = game.status === "won";
   if (won) {
     $("#win-lead").textContent = s.winLead(game.name);
-    $("#gift-title").textContent = game.gift?.title[lang] || "";
-    $("#gift-note").textContent = game.gift?.note[lang] || "";
-    $("#gift-code").textContent = game.gift?.code || "";
-    $("#copy-text").textContent = s.copy;
   } else {
     const time = game.status === "lost_time";
     $("#lost-title").textContent = time ? s.lostTimeTitle : s.lostTurnsTitle;
@@ -565,23 +566,8 @@ $("#unwrap").addEventListener("click", async () => {
   if (mine !== run) return;
   $("#present").classList.add("done");
   $("#ticket").hidden = false; $("#win-actions").hidden = false;
-  $("#say").textContent = `${$("#gift-title").textContent}. ${t().codeLabel} ${$("#gift-code").textContent}`;
+  $("#say").textContent = `${$("#win-rank").textContent}. ${$("#win-note").textContent}`;
   $("#ticket").scrollIntoView({ block: "nearest" });
-});
-
-// navigator.clipboard does not exist on plain http, which is how phones arrive.
-$("#copy").addEventListener("click", async () => {
-  const code = $("#gift-code"), s = t();
-  let ok = false;
-  try { if (navigator.clipboard) { await navigator.clipboard.writeText(code.textContent); ok = true; } } catch { /* fall back */ }
-  if (!ok) {
-    const range = document.createRange();
-    range.selectNodeContents(code);
-    getSelection().removeAllRanges(); getSelection().addRange(range);
-    try { ok = document.execCommand("copy"); } catch { /* leave it selected */ }
-  }
-  $("#copy-text").textContent = ok ? s.copied : s.copyManual;
-  $("#say").textContent = $("#copy-text").textContent;
 });
 
 /* ---------- ranking ---------- */
@@ -629,12 +615,12 @@ function closeRanking() {
 
 function paintRanking() {
   const s = t(), { entries, total, you, failed } = rank;
-  // one line on the end screens; the ranking keeps a student's best game, which may be an earlier one
-  const older = !!you && !!game && (you.trust !== game.trust || you.won !== (game.status === "won"));
   document.querySelectorAll("[data-your-rank]").forEach((el) => {
-    el.textContent = you && total ? s.yourRank(you.rank, total, older) : "";
+    el.textContent = you && total ? s.yourRank(you.rank, total) : "";
     el.hidden = !el.textContent || !game || game.status === "playing";
   });
+  $("#win-rank").textContent = s.rankTitle(you?.rank);
+  $("#win-note").textContent = s.rankNote(you?.rank);
   $("#ranking-sub").textContent = failed ? s.rankingFailed : s.rankingSub(total);
   $("#ranking-back-text").textContent = rankFrom && rankFrom.screen === "play" ? s.backToGame : s.toStart;
   const mine = (e) => !!you && e.rank === you.rank;
@@ -709,7 +695,6 @@ $("#start-form").addEventListener("submit", (e) => {
 for (const id of ["#name", "#number"]) $(id).addEventListener("input", () => { $("#field-problem").hidden = true; });
 $("#rules-back").addEventListener("click", () => { show("start"); $("#name").focus({ preventScroll: true }); });
 $("#knock").addEventListener("click", startGame);
-document.querySelectorAll("[data-again]").forEach((b) => b.addEventListener("click", startGame));
 document.querySelectorAll("[data-new]").forEach((b) => b.addEventListener("click", () => goStart(true)));
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 $("#sound").addEventListener("click", () => { if (sound.toggle(!sound.on)) sound.knock(); labelSound(); });

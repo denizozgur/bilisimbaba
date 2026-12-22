@@ -1,25 +1,25 @@
-"""The public ranking: each student's best finished game. Student numbers stay on the server."""
+"""The public ranking. Everyone plays once, and the top three get the prizes. Student numbers stay on the server."""
+from django.db.models import Case, F, Value, When
+
 from .models import Game
 
 TOP = 20
+# Winners first, then higher trust, fewer messages, less time used. The admin lists games in the same order.
+ORDER = [
+    Case(When(status="won", then=Value(0)), When(status="playing", then=Value(2)), default=Value(1)).asc(),
+    F("trust").desc(),
+    (F("turns_total") - F("turns_left")).asc(),
+    (F("seconds_total") - F("seconds_left")).asc(),
+    F("created").asc(),
+]
 
 
 def ranking(game=None):
-    # Hiding one game hides the student, or their next best would show the same name.
-    hidden = Game.objects.filter(hide_from_ranking=True).values("student_number")
-    # Finished games only. The day's few hundred rows are cheap to sort here.
-    rows = Game.objects.exclude(status="playing").exclude(student_number__in=hidden)
-    rows = sorted(rows, key=lambda g: (
-        g.status != "won", -g.trust, g.turns_total - g.turns_left,
-        g.seconds_total - g.seconds_left, g.created))
-    best = {}
-    for g in rows:
-        best.setdefault(g.student_number, g)
+    rows = Game.objects.exclude(status="playing").exclude(hide_from_ranking=True).order_by(*ORDER)
     entries = {
-        number: {"rank": i, "name": g.name, "won": g.status == "won", "trust": g.trust,
-                 "messages": g.turns_total - g.turns_left,
-                 "seconds": round(g.seconds_total - g.seconds_left)}
-        for i, (number, g) in enumerate(best.items(), 1)
+        g.pk: {"rank": i, "name": g.name, "won": g.status == "won", "trust": g.trust,
+               "messages": g.turns_total - g.turns_left,
+               "seconds": round(g.seconds_total - g.seconds_left)}
+        for i, g in enumerate(rows, 1)
     }
-    you = entries.get(game.student_number) if game and game.status != "playing" else None
-    return {"entries": list(entries.values())[:TOP], "total": len(entries), "you": you}
+    return {"entries": list(entries.values())[:TOP], "total": len(entries), "you": entries.get(game.pk) if game else None}

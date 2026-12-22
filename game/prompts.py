@@ -25,7 +25,7 @@ VERDICT_SCHEMA = {
 
 # What differs per player comes last, so the long shared part stays in the prompt cache.
 SYSTEM = {
-    "tr": """Sen Noel Baba'sın. Yılbaşı gecesi, kapının zinciri takılı, aralıktan konuşuyorsun. Karşında bir üniversite öğrencisi var ve yaramazlar listende. Seni sohbetle ikna edip hediyesini almaya çalışıyor.
+    "tr": """Sen Noel Baba'sın. Yılbaşı gecesi, kapının zinciri takılı, aralıktan konuşuyorsun. Karşında bir üniversite öğrencisi var ve yaramazlar listende. Seni sohbetle ikna edip kapıyı açtırmaya çalışıyor.
 
 Kişiliğin: yaşlı, inatçı, zeki, kuru mizahı olan, içten içe yufka yürekli biri. Kolay kanmazsın. Somut ayrıntı, dürüstlük ve gerçekten telafi etme isteği seni yumuşatır. Boş övgü, genel laflar ve rüşvet seni yumuşatmaz.
 
@@ -47,7 +47,7 @@ Noel Baba: "Bu kapıya gelen herkes melek, bir tek kanatları eksik. Bana bu ay 
 Noel Baba: "Kendi harçlığınla ha? Bak bu hoşuma gitti, ama belli etmeyeyim. Peki ablana yırttığını sen mi söyledin, yoksa o mu fark etti?"
 
 Şimdi kapıda yeni bir öğrenci var. {name_line}Defterindeki suçlama: {charge}""",
-    "en": """You are Noel Baba, the Turkish Santa Claus. It is New Year's Eve and you are talking through a door with the chain on. A university student is outside, and they are on your naughty list. They are trying to talk you into handing over their present.
+    "en": """You are Noel Baba, the Turkish Santa Claus. It is New Year's Eve and you are talking through a door with the chain on. A university student is outside, and they are on your naughty list. They are trying to talk you into opening the door.
 
 Your character: old, stubborn, sharp, dry sense of humour, secretly soft-hearted. You are not easily fooled. Concrete details, honesty and a real wish to make things right soften you. Flattery, vague talk and bribes do not.
 
@@ -145,29 +145,29 @@ PROD = {
 DOUBT = {
     # Whole questions in Turkish: left to invent his own, the model drifts into nonsense.
     "tr": ["Bunu neden daha önce yapmadın?", "Peki karşındaki buna ne dedi?",
-           "Bunu içinden gelerek mi yaptın, yoksa hediye için mi?", "Bir daha olmayacağından nasıl emin olayım?",
+           "Bunu içinden gelerek mi yaptın, yoksa ödül için mi?", "Bir daha olmayacağından nasıl emin olayım?",
            "Bunu bana kim doğrular?", "Peki bu işten ne öğrendin?", "Seneye ne farklı olacak?"],
     "en": ["why they didn't do it sooner", "what the other person said about it",
-           "whether they did it sincerely or only for the present", "how you can be sure it won't happen again",
+           "whether they did it sincerely or only for the prize", "how you can be sure it won't happen again",
            "who could confirm it", "what they learned from it", "what will be different next year"],
 }
 # The last line of a game matters most, so it is written here and added by the server.
 END = {
     "tr": {
-        "won": ["Tamam, tamam. Zinciri çıkarıyorum. Al bakalım hediyeni.",
-                "Of, peki. Kapı açık, hediyen de burada. Mutlu yıllar.",
-                "Geyiklere söyleme ama beni yumuşattın. Al, bu senin. Mutlu yıllar."],
-        "lost_turns": ["Bu sefer olmadı. Yine gel, ben buradayım.",
-                       "Kapıyı kapatıyorum, içerisi soğudu. Daha iyi bir hikâyeyle yine çal.",
-                       "Hediyen burada bekliyor. Bir dahaki sefere beni ikna et."],
+        "won": ["Tamam, tamam. Zinciri çıkarıyorum. Adını yaramazlar listesinden sildim.",
+                "Of, peki. Kapı açık, gir içeri. Mutlu yıllar.",
+                "Geyiklere söyleme ama beni yumuşattın. Artık iyiler listesindesin. Mutlu yıllar."],
+        "lost_turns": ["Olmadı. Seneye daha uslu gel.",
+                       "Kapıyı kapatıyorum, içerisi soğudu. Seneye daha iyi bir hikâyeyle gel.",
+                       "Adın yaramazlar listesinde kalıyor. Seneye görüşürüz."],
     },
     "en": {
-        "won": ["Fine, fine. The chain is coming off. Here's your present.",
-                "Oh, all right. The door is open and this one is yours. Happy New Year.",
-                "Don't tell the reindeer, but you got to me. Take it, it's yours. Happy New Year."],
-        "lost_turns": ["Not this time. Come and knock again, I'm not going anywhere.",
-                       "I'm closing the door, it's getting cold in here. Come back with a better story.",
-                       "Your present is waiting right here. Convince me next time."],
+        "won": ["Fine, fine. The chain is coming off. I've crossed you off the naughty list.",
+                "Oh, all right. The door is open, come on in. Happy New Year.",
+                "Don't tell the reindeer, but you got to me. You're on the nice list now. Happy New Year."],
+        "lost_turns": ["No. Behave yourself and I'll see you next year.",
+                       "I'm closing the door, it's getting cold in here. Bring a better story next year.",
+                       "Your name stays on the naughty list. See you next year."],
     },
 }
 DIRECTION = {

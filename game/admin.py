@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import Game, Message
+from .ranking import ORDER
 
 
 class MessageInline(admin.TabularInline):
@@ -12,14 +13,18 @@ class MessageInline(admin.TabularInline):
 
 @admin.register(Game)
 class GameAdmin(admin.ModelAdmin):
-    """At the stand: search the winner's code and compare their student card, then tick "gift collected".
+    """Listed in ranking order, so the first three rows are the prizes. Compare the number with their student card.
 
-    Search the student number to see whether they already collected one with another code."""
+    Deleting a game gives that student another try."""
 
-    list_display = ["gift_code", "name", "student_number", "status", "trust", "case_key", "gift_collected",
+    ordering = ORDER
+    list_display = ["name", "student_number", "status", "trust", "messages_used", "case_key", "prize_given",
                     "hide_from_ranking", "created"]
-    list_editable = ["gift_collected", "hide_from_ranking"]
-    list_display_links = ["name", "gift_code"]
-    list_filter = ["status", "gift_collected", "lang"]
-    search_fields = ["gift_code", "name", "student_number"]
+    list_editable = ["prize_given", "hide_from_ranking"]
+    list_filter = ["status", "prize_given", "lang"]
+    search_fields = ["name", "student_number"]
     inlines = [MessageInline]
+
+    @admin.display(description="messages")
+    def messages_used(self, game):
+        return game.turns_total - game.turns_left

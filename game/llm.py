@@ -92,15 +92,15 @@ class StandIn:
 
     LINES = {
         "tr": {
-            "won": "Tamam, tamam. Zinciri çıkarıyorum. Al hediyeni, seneye defterimde görmeyeyim seni.",
-            "lost_turns": "Olmadı bu sefer. Bana tek bir somut şey anlatsaydın yeterdi. Hadi, yine gel.",
+            "won": "Tamam, tamam. Zinciri çıkarıyorum. Seneye defterimde görmeyeyim seni.",
+            "lost_turns": "Olmadı bu sefer. Bana tek bir somut şey anlatsaydın yeterdi. Seneye görüşürüz.",
             "bad": "Bu numarayı geyikler bile yemez. Şimdi doğru düzgün anlat, ne oldu?",
             "vague": "Bunu herkes söylüyor. Kim, ne zaman, tam olarak ne yaptın?",
             "good": "Hmm. Fena değil, ama hâlâ içim rahat değil. Peki bunu bana kim doğrular?",
         },
         "en": {
-            "won": "Fine, fine. The chain is coming off. Take your present, and stay out of my book next year.",
-            "lost_turns": "Not this time. One concrete thing would have done it. Come and knock again.",
+            "won": "Fine, fine. The chain is coming off. Stay out of my book next year.",
+            "lost_turns": "Not this time. One concrete thing would have done it. See you next year.",
             "bad": "Even the reindeer wouldn't fall for that. Now tell me properly, what happened?",
             "vague": "Everybody says that. Who, when, and what exactly did you do?",
             "good": "Hmm. Not bad, but I'm still not at ease. Who could vouch for that?",

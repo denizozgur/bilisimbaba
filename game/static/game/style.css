@@ -266,10 +266,7 @@ h1 span + span { padding-top: 0; padding-bottom: .16em; }
 .ticket { width: min(520px, 100%); padding: 20px 24px 18px; animation: rise .55s cubic-bezier(.2, .9, .3, 1.15) both; margin-top: -34px; }
 .ticket::before { background: linear-gradient(170deg, var(--glow), var(--gold)); }
 @keyframes rise { from { transform: translateY(60px) scale(.9); opacity: 0; } }
-.ticket h3 { font-size: 34px; } .ticket p { margin: 2px 0 12px; }
-.code { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 18px; margin: 2px 0 10px; }
-.code output { font: 700 clamp(27px, 7vw, 40px)/1.2 var(--font-mono); color: var(--glow); user-select: all; }
-.ticket small { font-size: 15px; }
+.ticket h3 { font-size: 44px; } .ticket p { margin: 4px 0 6px; }
 .win .actions { justify-content: center; margin-top: 6px; } .win .actions { gap: 10px; }
 .reset { position: absolute; z-index: 40; left: var(--cx); bottom: 22px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; color: var(--text); background: var(--ground); border: 1.5px solid var(--gold); border-radius: var(--radius-small); font-variant-numeric: tabular-nums; }
 
@@ -373,7 +370,7 @@ h1 span + span { padding-top: 0; padding-bottom: .16em; }
   .won .scene { height: auto; bottom: 0; } .won .window { --vt: 104; }
   .won main::before { background: linear-gradient(transparent, var(--gold) 26px); border: 0; margin-top: -14px; }
   .win { justify-content: flex-start; } .win { gap: 5px; } .win h2 { font-size: clamp(40px, 12vw, 72px); line-height: 1.3; } .present.open { width: min(76px, 12vh); } .present.done { display: none; } .present.done ~ .ticket { margin-top: 6px; } .win .btn.small { padding: 6px 15px; font-size: 17px; } .win-lead { font-size: 18px; }
-  .ticket { padding: 16px 16px 14px; margin-top: -24px; } .ticket h3 { font-size: 27px; } .ticket small { font-size: 14px; }
+  .ticket { padding: 16px 16px 14px; margin-top: -24px; } .ticket h3 { font-size: 27px; }
 }
 @media (max-width: 959.98px) {
   .tight #screen-play .case { display: none; }
@@ -388,3 +385,4 @@ h1 span + span { padding-top: 0; padding-bottom: .16em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#field-problem:not([hidden]) + .namenote { display: none; } /* keeps the start screen the same height */

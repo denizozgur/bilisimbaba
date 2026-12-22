@@ -74,8 +74,8 @@
           <input id="name" name="player" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" required aria-describedby="name-note"></label>
         <label class="namefield"><span data-t="numberLabel"></span>
           <input id="number" name="studentno" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go" required aria-describedby="name-note"></label>
-        <p class="problem" id="field-problem" role="alert" hidden></p>
         <button class="btn" type="submit"><span data-t="toRules"></span></button>
+        <p class="problem" id="field-problem" role="alert" hidden></p>
         <p class="namenote" id="name-note" data-t="nameNote"></p>
       </form>
       <button class="textbtn rankbtn" type="button" data-ranking data-t="seeRanking"></button>
@@ -131,26 +131,20 @@
 
       <div class="frame lost" id="lost" hidden>
         <h2 id="lost-title" tabindex="-1"></h2><p id="lost-text"></p><p class="label" id="lost-trust"></p><p class="your-rank" data-your-rank hidden></p>
-        <div class="actions"><button class="btn small" type="button" data-again><span data-t="again"></span></button>
-          <button class="textbtn" type="button" data-ranking data-t="seeRanking"></button>
-          <button class="textbtn" type="button" data-new data-t="newPlayer"></button></div>
+        <div class="actions"><button class="btn small" type="button" data-new><span data-t="newPlayer"></span></button>
+          <button class="textbtn" type="button" data-ranking data-t="seeRanking"></button></div>
       </div>
     </section>
     <!-- 4. Win: the light floods the page and you are standing in his room -->
     <section class="screen win" id="win" hidden>
       <h2 id="win-title" tabindex="-1" data-t="winTitle"></h2>
       <p class="win-lead" id="win-lead"></p>
-      <p class="your-rank" data-your-rank hidden></p>
       <div class="present" id="present"></div>
       <button class="btn dark" type="button" id="unwrap"><span data-t="unwrap"></span></button>
       <div class="frame ticket" id="ticket" hidden>
-        <h3 id="gift-title"></h3><p id="gift-note"></p>
-        <span class="label" data-t="codeLabel"></span>
-        <div class="code"><output id="gift-code"></output><button class="btn small warm" type="button" id="copy"><span id="copy-text"></span></button></div>
-        <small data-t="saveCode"></small>
+        <h3 id="win-rank"></h3><p id="win-note"></p>
       </div>
-      <div class="actions" id="win-actions" hidden><button class="btn dark small" type="button" data-again><span data-t="again"></span></button>
-        <button class="btn dark small" type="button" data-ranking><span data-t="ranking"></span></button>
+      <div class="actions" id="win-actions" hidden><button class="btn dark small" type="button" data-ranking><span data-t="ranking"></span></button>
         <button class="btn warm small" type="button" data-new><span data-t="newPlayer"></span></button></div>
     </section>
 

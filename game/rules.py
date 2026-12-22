@@ -1,17 +1,15 @@
 """The rules. The model only grades a message; points, winning and losing are decided here."""
 import random
-import secrets
 from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
 
-from .content import CASES, CLUB, RULES
+from .content import CASES, RULES
 from .models import Game, Message
 
 WIN_AT = 100
 MAX_GAIN = 15  # so even perfect play needs six of the eight messages
-ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0/O, 1/I/L
 
 
 def points(v):
@@ -39,16 +37,18 @@ def mood_for(trust, verdict):
 
 
 def start(lang, name, student_number):
+    """This student's one game, and whether it is new."""
     case = random.choice(list(CASES.values()))
     with transaction.atomic():
-        game = Game.objects.create(
-            lang=lang, name=name, student_number=student_number, case_key=case["key"], trust=RULES["start_trust"],
+        game, created = Game.objects.get_or_create(student_number=student_number, defaults=dict(
+            lang=lang, name=name, case_key=case["key"], trust=RULES["start_trust"],
             turns_total=RULES["turns"], turns_left=RULES["turns"],
             seconds_total=RULES["seconds"], seconds_left=RULES["seconds"],
             clock_started=timezone.now(),
-        )
-        Message.objects.create(game=game, role="noel", text=case["opening"][lang])
-    return game
+        ))
+        if created:
+            Message.objects.create(game=game, role="noel", text=case["opening"][lang])
+    return game, created
 
 
 def seconds_left(game):
@@ -105,9 +105,6 @@ def finish(game, text, verdict, delta, reply):
     with transaction.atomic():
         Message.objects.create(game=game, role="player", text=text, verdict=verdict, delta=delta)
         Message.objects.create(game=game, role="noel", text=reply)
-        if game.status == "won":
-            tail = "".join(secrets.choice(ALPHABET) for _ in range(6))
-            game.gift_code = f"{CLUB['gift']['code_prefix']}-{tail}"
         game.busy = False
         game.clock_started = timezone.now() if game.status == "playing" else None
         game.save()
@@ -115,9 +112,6 @@ def finish(game, text, verdict, delta, reply):
 
 def state(game):
     case = CASES[game.case_key]
-    gift = None
-    if game.status == "won":
-        gift = {"title": CLUB["gift"]["title"], "note": CLUB["gift"]["note"], "code": game.gift_code}
     return {
         "id": str(game.pk), "lang": game.lang, "name": game.name, "status": game.status,
         "trust": game.trust, "mood": game.mood,
@@ -126,5 +120,4 @@ def state(game):
         "clock_running": game.clock_started is not None, "busy": game.busy,
         "case": {"title": case["title"], "charge": case["charge"]},
         "messages": list(game.messages.values("role", "text")),
-        "gift": gift,
     }

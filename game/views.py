@@ -64,7 +64,13 @@ def create(request):
         return _fail("name_required", 400)
     if not re.fullmatch(r"[0-9]{5,15}", number):
         return _fail("number_invalid", 400)
-    return JsonResponse(rules.state(rules.start(lang, name, number)), status=201)
+    game, created = rules.start(lang, name, number)
+    if not created:
+        # A closed tab does not cost the one try: an unfinished game carries on. Its clock never stopped.
+        game = _load(game.pk)
+        if game.status != "playing":
+            return _fail("already_played", 409)
+    return JsonResponse(rules.state(game), status=201 if created else 200)
 
 
 @require_GET
