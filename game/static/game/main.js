@@ -16,9 +16,10 @@ const KEY = { game: "bilisimbaba.game", pending: "bilisimbaba.pending", number: 
 
 const IDLE_MS = 90_000, COUNTDOWN_S = 15, CONFIRM_GUARD_MS = 400, HURRY_S = 30, RANK_REFRESH_MS = 20_000;
 
-let config = { club: { name: "", tagline: {} }, turns: 8, seconds: 360, max_chars: 500, stand_in: false };
+let config = { club: { name: "", tagline: {} }, turns: 8, seconds: 360, max_chars: 500, stand_in: false, staff: false };
 let lang = local.get(KEY.lang) || ((navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en");
 let playerName = "";
+let demo = false;             // the staff's practice game: no name, no number, never ranked
 let game = null;              // last state from the server
 let run = 0;                  // goes up whenever the current game is left; stale async work checks it
 let rank = null;              // last answer from /api/ranking
@@ -56,6 +57,7 @@ function setLang(next, remember) {
   $("#club-tagline").textContent = config.club.tagline?.[next] || "";
   $("#test-mode").textContent = s.testMode;
   $("#test-mode").hidden = !config.stand_in;
+  $("#demo").hidden = !config.staff;
   for (const [el, fn] of live) el.isConnected ? (el.textContent = fn(s)) : live.delete(el);
   labelSound();
   paintPath();
@@ -77,6 +79,7 @@ function labelSound() {
 function show(screen) {
   root.dataset.screen = screen;
   for (const s of ["start", "rules", "play", "ranking"]) $(`#screen-${s}`).hidden = s !== screen;
+  $("#demo-mode").hidden = !(screen === "start" ? false : demo || game?.demo);
   paintPath();
   fit();
 }
@@ -87,7 +90,7 @@ function paintPath() {
 
 function goStart(clean) {
   run++;
-  game = null; talking = false;
+  game = null; talking = false; demo = false;
   session.set(KEY.game, null); session.set(KEY.pending, null);
   if (clean) { playerName = ""; $("#name").value = ""; $("#number").value = ""; session.set(KEY.number, null); $("#field-problem").hidden = true; }
   clearBoard();
@@ -131,7 +134,8 @@ async function startGame() {
   $("#knock").disabled = true;
   sound.knock(); scene.knock();
   try {
-    const [r] = await Promise.all([post("/api/games", { lang, name: playerName, student_number: session.get(KEY.number) || $("#number").value }), wait(scene.reduced.matches ? 0 : 450)]);
+    const body = demo ? { lang, demo: true } : { lang, name: playerName, student_number: session.get(KEY.number) || $("#number").value };
+    const [r] = await Promise.all([post("/api/games", body), wait(scene.reduced.matches ? 0 : 450)]);
     const state = await r.json();
     if (mine !== run) return;
     if (state.error === "already_played") {
@@ -294,7 +298,8 @@ async function resume() {
   if (mine !== run) return;
   if (!state || state === "gone") { if (state === "gone") session.set(KEY.game, null); return; }
   playerName = state.name || "";
-  $("#name").value = playerName;
+  demo = !!state.demo;
+  $("#name").value = demo ? "" : playerName;
   $("#number").value = session.get(KEY.number) || "";
   show("play"); grow();
   if (!state.busy) return apply(state);
@@ -502,7 +507,7 @@ function paintComposer() {
 function paintEnd() {
   const s = t(), won = game.status === "won";
   if (won) {
-    $("#win-lead").textContent = s.winLead(game.name);
+    $("#win-lead").textContent = s.winLead(game.demo ? "" : game.name);
   } else {
     const time = game.status === "lost_time";
     $("#lost-title").textContent = time ? s.lostTimeTitle : s.lostTurnsTitle;
@@ -619,8 +624,8 @@ function paintRanking() {
     el.textContent = you && total ? s.yourRank(you.rank, total) : "";
     el.hidden = !el.textContent || !game || game.status === "playing";
   });
-  $("#win-rank").textContent = s.rankTitle(you?.rank);
-  $("#win-note").textContent = s.rankNote(you?.rank);
+  $("#win-rank").textContent = game?.demo ? s.demoTitle : s.rankTitle(you?.rank);
+  $("#win-note").textContent = game?.demo ? s.demoNote : s.rankNote(you?.rank);
   $("#ranking-sub").textContent = failed ? s.rankingFailed : s.rankingSub(total);
   $("#ranking-back-text").textContent = rankFrom && rankFrom.screen === "play" ? s.backToGame : s.toStart;
   const mine = (e) => !!you && e.rank === you.rank;
@@ -690,11 +695,13 @@ $("#start-form").addEventListener("submit", (e) => {
   $("#field-problem").hidden = !wrong;
   if (wrong) { say($("#field-problem"), (s) => s[wrong[1]]); $(wrong[0]).focus(); return; }
   session.set(KEY.number, number);
+  demo = false;
   goRules();
 });
 for (const id of ["#name", "#number"]) $(id).addEventListener("input", () => { $("#field-problem").hidden = true; });
-$("#rules-back").addEventListener("click", () => { show("start"); $("#name").focus({ preventScroll: true }); });
+$("#rules-back").addEventListener("click", () => { demo = false; show("start"); $("#name").focus({ preventScroll: true }); });
 $("#knock").addEventListener("click", startGame);
+$("#demo").addEventListener("click", () => { demo = true; playerName = ""; session.set(KEY.number, null); goRules(); });
 document.querySelectorAll("[data-new]").forEach((b) => b.addEventListener("click", () => goStart(true)));
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 $("#sound").addEventListener("click", () => { if (sound.toggle(!sound.on)) sound.knock(); labelSound(); });

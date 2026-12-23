@@ -15,7 +15,7 @@ ORDER = [
 
 
 def ranking(game=None):
-    rows = Game.objects.exclude(status="playing").exclude(hide_from_ranking=True).order_by(*ORDER)
+    rows = Game.objects.exclude(status="playing").exclude(hide_from_ranking=True).exclude(demo=True).order_by(*ORDER)
     entries = {
         g.pk: {"rank": i, "name": g.name, "won": g.status == "won", "trust": g.trust,
                "messages": g.turns_total - g.turns_left,

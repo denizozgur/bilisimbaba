@@ -27,6 +27,8 @@ def config(request):
         "club": {"name": CLUB["name"], "tagline": CLUB["tagline"]},
         "turns": RULES["turns"], "seconds": RULES["seconds"], "max_chars": RULES["max_chars"],
         "stand_in": settings.NOEL_LLM == "stand-in",
+        # Logged in to the admin: the start screen offers a demo game.
+        "staff": request.user.is_staff,
     })
 
 
@@ -58,6 +60,11 @@ def _load(game_id):
 def create(request):
     data = _body(request)
     lang = "en" if data.get("lang") == "en" else "tr"
+    if data.get("demo"):
+        # Staff only: a player with unlimited practice games would have an edge for the prizes.
+        if not request.user.is_staff:
+            return _fail("staff_only", 403)
+        return JsonResponse(rules.state(rules.start_demo(lang)), status=201)
     name = " ".join(str(data.get("name") or "").split())[:40]
     number = re.sub(r"\s", "", str(data.get("student_number") or ""))
     if not name:

@@ -9,7 +9,9 @@ const pl = (n, one, many) => (n === 1 ? one : many);
 
 export const strings = {
   tr: {
-    testMode: "test modu",
+    testMode: "test modu", demoMode: "demo oyun",
+    demoStart: "Demo oyun başlat", adminPanel: "Yönetici paneli",
+    demoTitle: "DEMO BİTTİ", demoNote: "Demo oyunlar sıralamaya girmez ve kimsenin hakkından düşmez.",
     soundOn: "Ses açık", soundOff: "Ses kapalı", language: "Dil",
     kicker: "KAPI KİLİTLİ, NOEL BABA İNATÇI",
     intro: (c) => [
@@ -76,7 +78,9 @@ export const strings = {
     resetIn: (n) => `Ekran ${n} saniye sonra temizlenecek.`, stay: "Buradayım",
   },
   en: {
-    testMode: "test mode",
+    testMode: "test mode", demoMode: "demo game",
+    demoStart: "Start a demo game", adminPanel: "Admin panel",
+    demoTitle: "DEMO OVER", demoNote: "Demo games are never ranked and don't use up anyone's try.",
     soundOn: "Sound on", soundOff: "Sound off", language: "Language",
     kicker: "DOOR LOCKED, NOEL BABA STUBBORN",
     intro: (c) => [

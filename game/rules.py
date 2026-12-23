@@ -36,19 +36,33 @@ def mood_for(trust, verdict):
     return "suspicious" if trust >= 25 else "stern"
 
 
+def _fresh(lang, name):
+    case = random.choice(list(CASES.values()))
+    return case, dict(
+        lang=lang, name=name, case_key=case["key"], trust=RULES["start_trust"],
+        turns_total=RULES["turns"], turns_left=RULES["turns"],
+        seconds_total=RULES["seconds"], seconds_left=RULES["seconds"],
+        clock_started=timezone.now(),
+    )
+
+
 def start(lang, name, student_number):
     """This student's one game, and whether it is new."""
-    case = random.choice(list(CASES.values()))
+    case, fields = _fresh(lang, name)
     with transaction.atomic():
-        game, created = Game.objects.get_or_create(student_number=student_number, defaults=dict(
-            lang=lang, name=name, case_key=case["key"], trust=RULES["start_trust"],
-            turns_total=RULES["turns"], turns_left=RULES["turns"],
-            seconds_total=RULES["seconds"], seconds_left=RULES["seconds"],
-            clock_started=timezone.now(),
-        ))
+        game, created = Game.objects.get_or_create(student_number=student_number, defaults=fields)
         if created:
             Message.objects.create(game=game, role="noel", text=case["opening"][lang])
     return game, created
+
+
+def start_demo(lang):
+    """A game for showing how it works: no student, no ranking, as many as you like."""
+    case, fields = _fresh(lang, "Demo")
+    with transaction.atomic():
+        game = Game.objects.create(demo=True, **fields)
+        Message.objects.create(game=game, role="noel", text=case["opening"][lang])
+    return game
 
 
 def seconds_left(game):
@@ -113,7 +127,7 @@ def finish(game, text, verdict, delta, reply):
 def state(game):
     case = CASES[game.case_key]
     return {
-        "id": str(game.pk), "lang": game.lang, "name": game.name, "status": game.status,
+        "id": str(game.pk), "lang": game.lang, "name": game.name, "status": game.status, "demo": game.demo,
         "trust": game.trust, "mood": game.mood,
         "turns_total": game.turns_total, "turns_left": game.turns_left,
         "seconds_total": game.seconds_total, "seconds_left": round(seconds_left(game), 1),

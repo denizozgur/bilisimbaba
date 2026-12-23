@@ -51,6 +51,7 @@
   <header class="bar">
     <span class="path" aria-hidden="true">~/acu-bilisim-kulubu/<span id="path"></span></span>
     <span class="test-mode" id="test-mode" hidden></span>
+    <span class="test-mode demo-mode" id="demo-mode" data-t="demoMode" hidden></span>
     <button type="button" class="tool" id="sound" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9q2 3 0 6M18 6.5q4 5.5 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
     </button>
@@ -78,7 +79,12 @@
         <p class="problem" id="field-problem" role="alert" hidden></p>
         <p class="namenote" id="name-note" data-t="nameNote"></p>
       </form>
-      <button class="textbtn rankbtn" type="button" data-ranking data-t="seeRanking"></button>
+      <div class="startlinks">
+        <button class="textbtn" type="button" data-ranking data-t="seeRanking"></button>
+        <!-- Only shown to someone logged in to the admin: a practice game that is never ranked. -->
+        <button class="textbtn" type="button" id="demo" data-t="demoStart" hidden></button>
+        <a class="textbtn quiet" href="/admin/" data-t="adminPanel"></a>
+      </div>
     </section>
 
     <!-- 2. Rules -->

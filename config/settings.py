@@ -41,8 +41,10 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", *_hosts]
 # Needed when the site is reached through an https tunnel or proxy.
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in _hosts]
 
-# Noel Baba: "bonsai" (default) or "stand-in" (no GPU, for working on the site)
+# Noel Baba: "bonsai" (default, local llama-server), "claude" (Anthropic API, names never sent)
+# or "stand-in" (no model, for working on the site)
 NOEL_LLM = os.environ.get("NOEL_LLM", "bonsai")
+NOEL_CLAUDE_MODEL = os.environ.get("NOEL_CLAUDE_MODEL", "claude-haiku-5-5")
 NOEL_LLM_URL = os.environ.get("NOEL_LLM_URL", "http://127.0.0.1:8080/v1")
 NOEL_LLM_MODEL = os.environ.get("NOEL_LLM_MODEL", "ternary-bonsai-2.5-27b")
 NOEL_STAND_IN_DELAY = float(os.environ.get("NOEL_STAND_IN_DELAY", "1.2"))

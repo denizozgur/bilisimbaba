@@ -15,7 +15,8 @@ class Game(models.Model):
     lang = models.CharField(max_length=2, default="tr")
     name = models.CharField(max_length=40)
     # One game per student, and how prizes are handed out. Never sent to a browser outside the admin.
-    student_number = models.CharField(max_length=15, unique=True)
+    # Empty on demo games, which anyone on the staff can start as often as they like.
+    student_number = models.CharField(max_length=15, unique=True, null=True, blank=True)
     case_key = models.CharField(max_length=40)
     status = models.CharField(max_length=12, choices=Status, default=Status.PLAYING)
     trust = models.IntegerField()
@@ -30,6 +31,8 @@ class Game(models.Model):
     prize_given = models.BooleanField(default=False)
     # Tick in the admin to take an offensive name off the public ranking.
     hide_from_ranking = models.BooleanField(default=False)
+    # Started from the start screen by someone logged in to the admin: never ranked, never a prize.
+    demo = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.name or 'isimsiz'} · {self.case_key} · {self.status}"

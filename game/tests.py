@@ -4,11 +4,12 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, SimpleTestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from . import llm, prompts, rules
-from .models import Game
+from .models import Game, Message
 from .runner import runner
 
 GOOD = ("Haklısın, mesajı gördüm ve cevap vermedim. Salı akşamı Mert'i arayıp özür diledim, "
@@ -186,6 +187,62 @@ class GameTests(TransactionTestCase):
         self.client.post(f"/admin/game/game/{first.pk}/delete/", {"post": "yes"})
         self.new(student_number="50001")
 
+    def test_demo_games_are_staff_only_unranked_and_unlimited(self):
+        body = json.dumps({"demo": True, "lang": "en"})
+        demo = lambda: self.client.post("/api/games", body, content_type="application/json")  # noqa: E731
+        self.assertFalse(self.client.get("/api/config").json()["staff"])
+        self.assertEqual((demo().status_code, Game.objects.count()), (403, 0))
+        self.client.force_login(User.objects.create_superuser("stand"))
+        self.assertTrue(self.client.get("/api/config").json()["staff"])
+        first, second = demo().json(), demo().json()
+        self.assertNotEqual(first["id"], second["id"])
+        self.assertTrue(first["demo"])
+        self.assertEqual(self.say(first["id"], GOOD)[-1]["type"], "done")
+        Game.objects.filter(pk=first["id"]).update(status="won", trust=100)
+        self.finished("Real", "60001", trust=40)
+        data = self.client.get(f"/api/ranking?game={first['id']}").json()
+        self.assertEqual(([e["name"] for e in data["entries"]], data["you"]), (["Real"], None))
+        r = self.client.get("/admin/game/game/")
+        self.assertEqual([g.demo for g in r.context["cl"].result_list], [False, True, True])
+
+    def test_backup_round_trip_and_import_only_adds(self):
+        g = self.new(name="Ece", student_number="70001")
+        self.say(g["id"], GOOD)
+        self.finished("=HYPERLINK(1)", "70002", "won", 100, 6)
+        old = timezone.now() - timedelta(days=2)
+        Game.objects.update(created=old, prize_given=True)
+        Message.objects.update(created=old)
+        admin = User.objects.create_superuser("stand")
+        self.assertEqual(self.client.get("/admin/game/game/export/json/").status_code, 302)  # login first
+        self.client.force_login(admin)
+        self.assertContains(self.client.get("/admin/game/game/"), "/admin/game/game/import/")
+        r = self.client.get("/admin/game/game/export/json/")
+        self.assertIn("attachment", r["Content-Disposition"])
+        saved = r.content
+        csv_text = self.client.get("/admin/game/game/export/csv/").content.decode("utf-8-sig")
+        self.assertEqual(csv_text.splitlines()[1].split(",")[1:3], ["'=HYPERLINK(1)", "70002"])
+
+        def restore(content):
+            f = SimpleUploadedFile("backup.json", content, content_type="application/json")
+            return self.client.post("/admin/game/game/import/", {"file": f}, follow=True)
+
+        before = sorted(Game.objects.values_list("id", "trust", "status", "created", "prize_given"))
+        msgs = list(Message.objects.order_by("game_id", "id").values_list("game_id", "role", "text", "delta", "verdict", "created"))
+        self.assertContains(restore(saved), "0 oyun eklendi. 2 oyun zaten vardı")
+        Game.objects.all().delete()
+        self.assertContains(restore(saved), "2 oyun eklendi.")
+        self.assertEqual(sorted(Game.objects.values_list("id", "trust", "status", "created", "prize_given")), before)
+        self.assertEqual(list(Message.objects.order_by("game_id", "id").values_list("game_id", "role", "text", "delta", "verdict", "created")), msgs)
+        # Someone played again after the loss: the old game with that number is not put back over it.
+        Game.objects.filter(student_number="70001").delete()
+        self.new(name="Ece again", student_number="70001")
+        self.assertContains(restore(saved), "0 oyun eklendi. 1 oyun zaten vardı, 1 oyunun")
+        for bad in (b"not json", b'{"format": "something else"}',
+                    json.dumps({"format": "bilisimbaba-backup", "version": 1, "games": [{"id": "nope"}]}).encode()):
+            Game.objects.all().delete()
+            self.assertContains(restore(bad), "hiçbir şey eklenmedi")
+            self.assertEqual(Game.objects.count(), 0)
+
     def test_hidden_games_leave_the_ranking(self):
         bad = self.finished("Rude", "40001")
         Game.objects.filter(pk=bad.pk).update(hide_from_ranking=True)
@@ -225,3 +282,60 @@ class GameTests(TransactionTestCase):
         self.assertTrue(rules.accept(g))
         self.assertFalse(rules.accept(twin))
         self.assertEqual(Game.objects.get(pk=g.pk).turns_left, 7)
+
+
+class FakeStream:
+    def __init__(self, pieces, stop="end_turn"):
+        self.text_stream, self.stop = pieces, stop
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def get_final_message(self):
+        return type("M", (), {"stop_reason": self.stop})()
+
+
+class FakeMessages:
+    def __init__(self, verdict, pieces, stop="end_turn"):
+        self.verdict, self.pieces, self.stop, self.sent = verdict, pieces, stop, []
+
+    def create(self, **body):
+        self.sent.append(body)
+        block = type("B", (), {"type": "text", "text": json.dumps(self.verdict)})()
+        return type("R", (), {"stop_reason": "end_turn", "content": [block]})()
+
+    def stream(self, **body):
+        self.sent.append(body)
+        return FakeStream(self.pieces, self.stop)
+
+
+class ClaudeTests(TransactionTestCase):
+    def setUp(self):
+        self.game, _ = rules.start("tr", "Zeynep Kaya", "210101777")
+        self.model = llm.Claude()
+        self.fake = FakeMessages(V, ["Kendi harçlığınla ha? ", "Peki kim doğrular?"])
+        self.model.client = type("C", (), {"messages": self.fake})()
+
+    def test_name_and_student_number_never_reach_the_api(self):
+        Message = Game.messages.rel.related_model
+        Message.objects.create(game=self.game, role="player", text="Mesaja cevap vermedim, özür diledim.")
+        self.assertEqual(self.model.judge(self.game, GOOD), V)
+        reply = "".join(self.model.reply(self.game, GOOD, V))
+        self.assertIn("Peki kim doğrular?", reply)
+        sent = json.dumps(self.fake.sent, ensure_ascii=False)
+        for secret in ("Zeynep", "Kaya", "210101777"):
+            self.assertNotIn(secret, sent)
+        self.assertIn("özür diledim", sent)
+        self.assertEqual(self.fake.sent[0]["model"], "claude-haiku-5-5")
+        self.assertNotIn("temperature", self.fake.sent[1])
+
+    def test_refusal_counts_as_model_down(self):
+        self.fake.stop = "refusal"
+        with self.assertRaises(llm.ModelDown):
+            "".join(self.model.reply(self.game, GOOD, V))
+
+    def test_local_model_still_hears_the_name(self):
+        self.assertIn("Zeynep Kaya", prompts.judge_messages(self.game, GOOD)[0]["content"])

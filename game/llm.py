@@ -87,6 +87,54 @@ class LlamaServer:
             raise ModelDown(repr(e)) from e
 
 
+class Claude:
+    """Claude through the Anthropic API. The player's name is never sent, only the conversation."""
+
+    def __init__(self):
+        import anthropic  # only needed in this mode
+        self.anthropic = anthropic
+        # Credentials: ANTHROPIC_API_KEY, or a profile from `ant auth login`.
+        self.client = anthropic.Anthropic(timeout=anthropic.Timeout(60, connect=5), max_retries=2)
+
+    def _request(self, messages, max_tokens):
+        system, *rest = messages
+        return {
+            "model": settings.NOEL_CLAUDE_MODEL, "max_tokens": max_tokens,
+            "system": system["content"], "messages": rest,
+            # Short answers: no thinking, least effort. Cheapest and fastest.
+            "thinking": {"type": "disabled"}, "output_config": {"effort": "low"},
+        }
+
+    def judge(self, game, text):
+        body = self._request(prompts.judge_messages(game, text, share_name=False), 300)
+        body["output_config"]["format"] = {"type": "json_schema", "schema": prompts.VERDICT_SCHEMA}
+        try:
+            r = self.client.messages.create(**body)
+            if r.stop_reason != "end_turn":  # refusal, max_tokens, schema_enforcement_failed
+                raise ModelDown(f"judge stopped: {r.stop_reason}")
+            verdict = json.loads(next(b.text for b in reversed(r.content) if b.type == "text"))
+            return {k: verdict[k] for k in prompts.VERDICT_SCHEMA["required"]}
+        except (self.anthropic.APIError, StopIteration, KeyError, TypeError, ValueError) as e:
+            raise ModelDown(repr(e)) from e
+
+    def reply(self, game, text, verdict):
+        last_line = prompts.ending(game, verdict) if game.status != "playing" else None
+        return polish(self._stream(game, text, verdict), last_line)
+
+    def _stream(self, game, text, verdict):
+        body = self._request(prompts.reply_messages(game, text, verdict, share_name=False), 300)
+        try:
+            with self.client.messages.stream(**body) as stream:
+                for piece in stream.text_stream:
+                    piece = piece.replace("\n", " ").replace("*", "")
+                    if piece:
+                        yield piece
+                if stream.get_final_message().stop_reason == "refusal":
+                    raise ModelDown("reply refused")
+        except self.anthropic.APIError as e:
+            raise ModelDown(repr(e)) from e
+
+
 class StandIn:
     """No GPU needed. Crude word rules, for working on the site and for tests."""
 
@@ -132,4 +180,4 @@ class StandIn:
 
 
 def make():
-    return StandIn() if settings.NOEL_LLM == "stand-in" else LlamaServer()
+    return {"stand-in": StandIn, "claude": Claude}.get(settings.NOEL_LLM, LlamaServer)()
